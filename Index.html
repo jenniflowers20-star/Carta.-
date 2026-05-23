@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una Carta Especial</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #ffe4e1; /* Fondo rosa suave */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        /* Contenedor principal del sobre */
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background-color: #ffb6c1;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+            opacity: 1;
+        }
+
+        /* Solapa superior del sobre */
+        .envelope-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #ffa4b2;
+            transform-origin: top;
+            transition: transform 0.5s ease 0.3s;
+            z-index: 3;
+        }
+
+        /* Laterales internos del sobre */
+        .envelope-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid #ffccd5;
+            border-right: 150px solid #ffccd5;
+            border-bottom: 100px solid #ffccd5;
+            z-index: 2;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        /* Estado del sobre abierto */
+        .envelope-wrapper.open {
+            transform: translateY(40px);
+        }
+
+        .envelope-wrapper.open::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+            transition: transform 0.5s ease, z-index 0.1s ease 0.2s;
+        }
+
+        /* Desvanecer el sobre cuando el corazón toma protagonismo */
+        .envelope-wrapper.hidden-envelope {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        /* Contenedor general de la carta (Centrado en pantalla) */
+        .heart-letter {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.01);
+            width: 520px; 
+            height: 520px; 
+            z-index: 10;
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            visibility: hidden;
+        }
+
+        /* Animación: El corazón aparece en el centro exacto */
+        .heart-letter.expanded {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* NUEVA CORRECCIÓN: Silueta real del corazón reducida a 380px */
+        .heart-layout {
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            background-color: #e63946;
+            transform: rotate(-45deg);
+            transition: all 0.8s ease;
+            border-radius: 4px;
+        }
+
+        /* Curvas superiores */
+        .heart-layout::before,
+        .heart-layout::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #e63946;
+            border-radius: 50%;
+        }
+
+        .heart-layout::before {
+            top: -50%;
+            left: 0;
+        }
+
+        .heart-layout::after {
+            top: 0;
+            left: 50%;
+        }
+
+        /* Contenedor optimizado en vertical */
+        .letter-text-container {
+            position: relative;
+            z-index: 5;
+            color: #ffffff;
+            width: 80%; 
+            max-height: 55%; 
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.5s ease 0.6s;
+            padding: 10px;
+            display: flex;
+            flex-direction: column; /* Pone los párrafos uno arriba del otro */
+            justify-content: center;
+            align-items: center;
+            gap: 15px; /* Espacio entre el primer y segundo párrafo */
+            margin-top: -30px; /* Ajuste visual en el centro del corazón */
+        }
+
+        .heart-letter.expanded .letter-text-container {
+            opacity: 1;
+        }
+
+        /* Ajustes de los párrafos individuales */
+        .letter-text-container p {
+            font-size: 0.75rem; /* Un poco más grande y legible al haber menos texto */
+            line-height: 1.15rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
+            margin: 0;
+            text-align: center; /* Alineación centrada para estética romántica */
+        }
+
+        /* Botón de cierre */
+        .btn-close {
+            position: relative;
+            z-index: 6;
+            background-color: #ffffff;
+            color: #e63946;
+            border: none;
+            padding: 6px 18px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: transform 0.2s, background-color 0.2s;
+            opacity: 0;
+            font-family: sans-serif;
+            margin-top: 25px;
+        }
+
+        .heart-letter.expanded .btn-close {
+            opacity: 1;
+            transition: opacity 0.5s ease 0.8s;
+        }
+
+        .btn-close:hover {
+            background-color: #fff0f2;
+            transform: scale(1.05);
+        }
+
+        /* Indicador de acción en pantalla */
+        .instruction {
+            position: absolute;
+            bottom: 40px;
+            color: #db7093;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: pulse 1.5s infinite;
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="love-song" loop>
+        <source src="1_año.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="instruction" id="instruction-text">Haz clic en cualquier lugar para abrir la carta ❤️</div>
+
+    <div class="envelope-wrapper" id="envelope"></div>
+        
+    <div class="heart-letter" id="letter">
+        <div class="heart-layout"></div>
+        
+        <div class="letter-text-container">
+            <p>
+                Holiii mi corazón, mira no se como comenzar esta carta, solo qjiero decirte que te quiero muchisimo, y siento yo que hay cosas que no se pueden ocultar, como el hecho que el amor que tengo por ti cada dia se vuelve mas grande, es un poco gracioso el creer y pensar el cuanto trate de ocultar mks sentimientos, pero se sabe que es mentira, no es que alla caido fscil, simplemente nunca deje de quererte.
+            </p>
+            <p>
+                Yo se que es muy pronto para decir u prometer un felices por siempre, y no se si lo del amarre sea vdd, pero JAJAJA, me estoy volviendo a acostubrar a ti, a cada abrazo tuyo, a la atencion que me das, cada beso, cada dia que pasa y que se que estas ahi, no te prometo regresar a lo que fue antes, lo que si puedo asegurarte es que voy a tratar el 100% de mi para que esyo funcione y todo salga bien, para que si se da podamos formae un futuro juntod con un mini tu ❤️.
+            </p>
+        </div>
+        <button class="btn-close" id="btn-close" onclick="closeLetter(event)">Cerrar Carta</button>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const letter = document.getElementById('letter');
+        const song = document.getElementById('love-song');
+        const instruction = document.getElementById('instruction-text');
+        let isOpen = false;
+
+        document.body.addEventListener('click', () => {
+            if (!isOpen) {
+                isOpen = true;
+                
+                instruction.style.display = 'none';
+
+                song.play().catch(error => {
+                    console.log("La reproducción de audio requiere interacción previa.");
+                });
+
+                envelope.classList.add('open');
+
+                setTimeout(() => {
+                    envelope.classList.add('hidden-envelope');
+                    letter.classList.add('expanded');
+                }, 600);
+            }
+        });
+
+        function closeLetter(event) {
+            event.stopPropagation(); 
+            isOpen = false;
+
+            letter.classList.remove('expanded');
+            
+            setTimeout(() => {
+                envelope.classList.remove('hidden-envelope');
+            }, 300);
+
+            setTimeout(() => {
+                envelope.classList.remove('open');
+                instruction.style.display = 'block';
+                song.pause(); 
+                song.currentTime = 0; 
+            }, 700);
+        }
+    </script>
+</body>
+</html>
